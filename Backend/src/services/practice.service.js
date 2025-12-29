@@ -2,9 +2,7 @@ const { prisma } = require("../config/prisma");
 const { Status, PracticeStatus, Role, DocumentType } = require("@prisma/client");
 const { getStudentFromUser } = require("./application.service");
 
-/* =====================================================
-   CREAR SOLICITUD DE PRÁCTICA EXTERNA
-===================================================== */
+
 
 async function createExternalPractice(userId, payload) {
   const { company, tutorName, tutorEmail, startDate, endDate, details } = payload;
@@ -30,9 +28,7 @@ async function createExternalPractice(userId, payload) {
   });
 }
 
-/* =====================================================
-   SOLICITUDES DE PRÁCTICA EXTERNA
-===================================================== */
+
 
 async function listExternalPracticeRequests() {
   const requests = await prisma.practiceRequest.findMany({
@@ -112,9 +108,7 @@ async function rejectPracticeRequest(practiceRequestId) {
   });
 }
 
-/* =====================================================
-   PRÁCTICAS ABIERTAS
-===================================================== */
+
 
 async function listOpenPractices() {
   return prisma.practice.findMany({
@@ -129,9 +123,6 @@ async function listOpenPractices() {
   });
 }
 
-/* =====================================================
-   EVALUADORES
-===================================================== */
 
 async function listEvaluatorDirectory() {
   return prisma.user.findMany({
@@ -154,9 +145,6 @@ async function assignEvaluatorToPractice(practiceId, evaluatorId) {
   });
 }
 
-/* =====================================================
-   VALIDACIÓN DE CIERRE
-===================================================== */
 
 async function getPracticeClosureStatus(practiceId) {
   const practice = await prisma.practice.findUnique({
@@ -191,9 +179,7 @@ async function getPracticeClosureStatus(practiceId) {
   };
 }
 
-/* =====================================================
-   CIERRE OFICIAL (equivale a closePractice)
-===================================================== */
+
 
 async function closePracticeOfficial(practiceId) {
   const status = await getPracticeClosureStatus(practiceId);
@@ -210,7 +196,6 @@ async function closePracticeOfficial(practiceId) {
   const evalSup = practice.Evaluations.find(e => e.role === Role.SUPERVISOR);
   const evalEv = practice.Evaluations.find(e => e.role === Role.EVALUATOR);
 
-  // Cálculo automático de nota: 50% Supervisor, 50% Evaluador Académico
   const finalGrade = (evalSup.score * 0.5) + (evalEv.score * 0.5);
 
   return prisma.practice.update({
@@ -223,9 +208,7 @@ async function closePracticeOfficial(practiceId) {
   });
 }
 
-/* =====================================================
-   EXPORTACIONES
-===================================================== */
+
 
 module.exports = {
   createExternalPractice,

@@ -1,6 +1,5 @@
 const { prisma } = require("../config/prisma");
 
-// Helper para parsear fechas de forma segura
 function parseDateOrNull(value) {
   if (!value) return null;
 
@@ -9,7 +8,6 @@ function parseDateOrNull(value) {
   if (typeof value === "string") {
     let iso = value.trim();
 
-    // Si viene como "dd/mm/yyyy" la convertimos
     const match = iso.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
     if (match) {
       const [, dd, mm, yyyy] = match;
@@ -18,8 +16,6 @@ function parseDateOrNull(value) {
 
     const d = new Date(iso);
     if (isNaN(d.getTime())) {
-      // Si Prisma recibe una fecha inválida va a reventar,
-      // así que mejor devolvemos null.
       return null;
     }
     return d;

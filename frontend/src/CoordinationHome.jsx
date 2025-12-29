@@ -21,14 +21,12 @@ export default function CoordinationHome({ name, onLogout, token }) {
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
 
-  // Estados de datos
-  const [requests, setRequests] = useState([]); // Solicitudes externas
-  const [applications, setApplications] = useState([]); // Postulaciones a ofertas
+  const [requests, setRequests] = useState([]); 
+  const [applications, setApplications] = useState([]);
   const [offers, setOffers] = useState([]);
   const [openPractices, setOpenPractices] = useState([]);
   const [evaluators, setEvaluators] = useState([]);
 
-  // Formulario para nueva oferta
   const [offerForm, setOfferForm] = useState({
     title: "", company: "", location: "", hours: 320, modality: "Presencial", details: ""
   });
@@ -57,7 +55,6 @@ export default function CoordinationHome({ name, onLogout, token }) {
 
   useEffect(() => { loadData(); }, [token]);
 
-  // Limpiar mensajes después de 3 segundos
   useEffect(() => {
     if (msg || error) {
       const timer = setTimeout(() => { setMsg(""); setError(""); }, 3000);
@@ -86,7 +83,6 @@ export default function CoordinationHome({ name, onLogout, token }) {
   };
 
   const checkReady = (p) => {
-    // Lógica para verificar si tiene todos los documentos y evaluaciones
     const hasDocs = p.Documents?.length >= 2; 
     const hasEvals = p.Evaluations?.length >= 2;
     return hasDocs && hasEvals && p.evaluatorId;
@@ -337,7 +333,6 @@ export default function CoordinationHome({ name, onLogout, token }) {
   );
 }
 
-// Componente auxiliar para las tarjetas de estadísticas
 function StatCard({ title, val, color }) {
   const colors = {
     blue: "border-blue-500 text-blue-600 bg-blue-50",

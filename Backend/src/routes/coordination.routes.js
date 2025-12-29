@@ -1,10 +1,8 @@
 const express = require("express");
 const router = express.Router();
 
-// Middleware de seguridad
 const { verifyToken, requireCoordination } = require("../middleware/auth");
 
-// Importación de todos los controladores unificados
 const {
   createOfferController,
   listOffersController,

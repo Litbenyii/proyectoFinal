@@ -1,8 +1,5 @@
 const API_URL = "http://localhost:4000";
 
-/**
- * Ayudante central para peticiones API
- */
 async function request(path, options = {}) {
   const { headers, ...rest } = options;
 
@@ -45,9 +42,7 @@ async function request(path, options = {}) {
   return res.json();
 }
 
-/* =====================================================
-   AUTH & REGISTRO
-===================================================== */
+
 export async function login(email, password) {
   return request("/api/auth/login", {
     method: "POST",
@@ -62,9 +57,6 @@ export async function registerStudent(payload) {
   });
 }
 
-/* =====================================================
-   ESTUDIANTE
-===================================================== */
 export async function getOffers(token) {
   return request("/api/student/offers", {
     headers: { Authorization: `Bearer ${token}` },
@@ -92,9 +84,7 @@ export async function createApplication(token, offerId) {
   });
 }
 
-/* =====================================================
-   COORDINACIÓN - SOLICITUDES Y OFERTAS
-===================================================== */
+
 export async function getCoordinatorPracticeRequests(token) {
   return request("/api/coord/external-requests", {
     headers: { Authorization: `Bearer ${token}` },
@@ -136,9 +126,6 @@ export async function deactivateOffer(token, id) {
   });
 }
 
-/* =====================================================
-   COORDINACIÓN - POSTULACIONES
-===================================================== */
 export async function getCoordinatorApplications(token) {
   return request("/api/coord/applications", {
     headers: { Authorization: `Bearer ${token}` },
@@ -159,9 +146,7 @@ export async function rejectApplication(token, id) {
   });
 }
 
-/* =====================================================
-   COORDINACIÓN - GESTIÓN DE EVALUACIÓN Y CIERRE
-===================================================== */
+
 export async function getEvaluators(token) {
   return request("/api/coord/evaluators", {
     headers: { Authorization: `Bearer ${token}` },

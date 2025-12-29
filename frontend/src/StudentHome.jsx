@@ -12,11 +12,8 @@ export default function StudentHome({ name, onLogout, token }) {
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
 
-  // Estados de datos
   const [offers, setOffers] = useState([]);
-  const [myRequests, setMyRequests] = useState([]); // Solicitudes y postulaciones combinadas
-
-  // Formulario Solicitud Externa
+  const [myRequests, setMyRequests] = useState([]); 
   const [requestForm, setRequestForm] = useState({
     companyName: "", supervisorName: "", supervisorEmail: "", details: ""
   });
@@ -39,7 +36,6 @@ export default function StudentHome({ name, onLogout, token }) {
 
   useEffect(() => { loadData(); }, [token]);
 
-  // Limpiar mensajes
   useEffect(() => {
     if (msg || error) {
       const timer = setTimeout(() => { setMsg(""); setError(""); }, 4000);
@@ -220,7 +216,6 @@ export default function StudentHome({ name, onLogout, token }) {
   );
 }
 
-// COMPONENTES AUXILIARES
 function TabButton({ active, onClick, icon, label }) {
   return (
     <button onClick={onClick} className={`w-full flex items-center space-x-3 p-3.5 rounded-2xl transition-all duration-300 ${active ? 'bg-indigo-600 shadow-lg shadow-indigo-900/50 text-white translate-x-1' : 'text-indigo-300 hover:bg-white/5 hover:text-white'}`}>

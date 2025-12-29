@@ -22,7 +22,6 @@ const {
 
 const { createStudentByCoordination } = require("../services/student.service");
 
-// --- GESTIÓN DE OFERTAS ---
 
 async function createOfferController(req, res) {
   try {
@@ -80,7 +79,6 @@ async function deactivateOfferController(req, res) {
   }
 }
 
-// --- GESTIÓN DE ESTUDIANTES ---
 
 async function createStudentController(req, res) {
   try {
@@ -167,7 +165,6 @@ async function rejectApplicationController(req, res) {
   }
 }
 
-// --- GESTIÓN DE EVALUADORES Y CIERRE (NUEVOS) ---
 
 async function listEvaluatorsController(req, res) {
   try {

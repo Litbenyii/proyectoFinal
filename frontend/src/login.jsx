@@ -1,144 +1,171 @@
-import React, { useState } from "react";
-import { login, registerStudent } from "./api";
+import { useState } from "react";
 
-export default function Login({ onLoginSuccess }) {
-  const [isRegistering, setIsRegistering] = useState(false);
-  const [showTerms, setShowTerms] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  // Estados para Login
+export default function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  
+  const [showTerms, setShowTerms] = useState(false);
+  const [accepted, setAccepted] = useState(false);
 
-  // Estados para Registro de Alumno
-  const [regForm, setRegForm] = useState({
-    name: "", email: "", rut: "", career: "", password: ""
-  });
-
-  const handleLogin = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
-    try {
-      const data = await login(email, password);
-      onLoginSuccess(data.token, data.user);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+    if (!accepted) {
+      setError("Por favor, acepta los términos y condiciones para continuar.");
+      return;
     }
-  };
-
-  const handleRegister = async (e) => {
-    e.preventDefault();
     setError("");
+
     try {
-      await registerStudent(regForm);
-      alert("Registro exitoso. Ahora puedes iniciar sesión.");
-      setIsRegistering(false);
+      const resp = await fetch("http://localhost:4000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!resp.ok) {
+        const msg = await resp.json().catch(() => ({}));
+        throw new Error(msg.message || "Error en la solicitud");
+      }
+
+      const data = await resp.json();
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      onLogin(data.user);
     } catch (err) {
+      console.error(err);
       setError(err.message);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-6 font-sans">
-      <div className="w-full max-w-md bg-white/10 backdrop-blur-xl rounded-[2.5rem] border border-white/20 shadow-2xl overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#003366] via-[#001a33] to-black p-4">
+      
+      {}
+      <div className="bg-white/95 backdrop-blur-sm shadow-[0_20px_50px_rgba(0,0,0,0.3)] rounded-3xl px-8 py-10 w-full max-w-md border border-white/20">
         
-        {/* Header con Estilo */}
-        <div className="p-10 pb-6 text-center">
-          <div className="w-20 h-20 bg-indigo-500 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-lg shadow-indigo-500/50 rotate-3 group hover:rotate-6 transition-transform">
-            <span className="text-4xl">🎓</span>
+        {}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-[#003366] text-white rounded-2xl mb-4 shadow-xl">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tighter">
-            {isRegistering ? "Crear Cuenta" : "Bienvenido"}
+          <h1 className="text-2xl font-black text-[#003366] tracking-tight uppercase">
+            Sistema de Prácticas
           </h1>
-          <p className="text-indigo-300/60 text-sm mt-2 font-medium">
-            Sistema de Gestión de Prácticas
-          </p>
+          <p className="text-slate-500 text-xs mt-1 font-semibold uppercase tracking-widest">Portal de Acceso</p>
         </div>
 
-        {/* Contenido Dinámico */}
-        <div className="px-10 pb-10">
-          {error && (
-            <div className="bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs p-3 rounded-xl mb-6 animate-pulse">
-              ⚠️ {error}
-            </div>
-          )}
-
-          {!isRegistering ? (
-            /* FORMULARIO LOGIN */
-            <form onSubmit={handleLogin} className="space-y-5">
-              <Input label="Correo Electrónico" type="email" value={email} onChange={setEmail} placeholder="ejemplo@uach.cl" />
-              <Input label="Contraseña" type="password" value={password} onChange={setPassword} placeholder="••••••••" />
-              
-              <button disabled={loading} className="w-full bg-indigo-500 hover:bg-indigo-400 text-white font-black py-4 rounded-2xl shadow-xl shadow-indigo-500/30 transition-all active:scale-95 disabled:opacity-50">
-                {loading ? "Iniciando..." : "Entrar al Sistema"}
-              </button>
-            </form>
-          ) : (
-            /* FORMULARIO REGISTRO */
-            <form onSubmit={handleRegister} className="space-y-4">
-              <Input label="Nombre Completo" value={regForm.name} onChange={(v) => setRegForm({...regForm, name: v})} />
-              <Input label="RUT" value={regForm.rut} onChange={(v) => setRegForm({...regForm, rut: v})} />
-              <Input label="Email" type="email" value={regForm.email} onChange={(v) => setRegForm({...regForm, email: v})} />
-              <Input label="Contraseña" type="password" value={regForm.password} onChange={(v) => setRegForm({...regForm, password: v})} />
-              
-              <button className="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-2xl shadow-xl shadow-emerald-500/30 transition-all">
-                Registrarme como Alumno
-              </button>
-            </form>
-          )}
-
-          {/* Botones Extra */}
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-col items-center gap-4">
-            <button onClick={() => setIsRegistering(!isRegistering)} className="text-indigo-300 text-xs font-bold hover:text-white transition-colors">
-              {isRegistering ? "¿Ya tienes cuenta? Inicia sesión" : "¿No tienes cuenta? Regístrate aquí"}
-            </button>
-            
-            <button onClick={() => setShowTerms(true)} className="text-white/30 text-[10px] uppercase tracking-widest font-black hover:text-white/60 transition-colors">
-              Términos y Condiciones
-            </button>
+        {error && (
+          <div className="mb-6 rounded-xl bg-red-50 border-l-4 border-red-500 px-4 py-3 text-sm text-red-700 animate-pulse">
+            {error}
           </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-[10px] font-black text-[#003366] uppercase mb-1.5 ml-1">Correo Institucional</label>
+            <input
+              type="email"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm focus:ring-2 focus:ring-[#003366] focus:bg-white outline-none transition-all"
+              placeholder="usuario@universidad.cl"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-[10px] font-black text-[#003366] uppercase mb-1.5 ml-1">Contraseña</label>
+            <input
+              type="password"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm focus:ring-2 focus:ring-[#003366] focus:bg-white outline-none transition-all"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          {}
+          <div className="flex items-center space-x-2 px-1">
+            <input 
+              type="checkbox" 
+              id="accept-check"
+              checked={accepted}
+              onChange={(e) => setAccepted(e.target.checked)}
+              className="w-4 h-4 rounded border-slate-300 text-[#003366] focus:ring-[#003366] cursor-pointer"
+            />
+            <label htmlFor="accept-check" className="text-[11px] text-slate-600 font-medium">
+              He leído y acepto los <button type="button" onClick={() => setShowTerms(true)} className="text-[#003366] font-bold underline hover:text-[#001a33]">Términos y Condiciones</button>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            className={`w-full rounded-xl py-4 text-xs font-black transition-all shadow-lg active:scale-[0.98] uppercase tracking-[2px] ${
+              accepted ? 'bg-[#003366] text-white hover:bg-[#002244] shadow-[#003366]/20' : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+            }`}
+          >
+            Entrar al Sistema
+          </button>
+        </form>
+
+        <div className="mt-8 space-y-4">
+          <div className="relative flex py-2 items-center">
+            <div className="flex-grow border-t border-slate-100"></div>
+            <span className="flex-shrink mx-4 text-[10px] font-bold text-slate-300 uppercase tracking-widest">Nuevo aquí?</span>
+            <div className="flex-grow border-t border-slate-100"></div>
+          </div>
+
+          <button
+            type="button"
+            className="w-full rounded-xl border-2 border-[#003366] bg-transparent text-[#003366] py-3 text-xs font-black hover:bg-[#003366] hover:text-white transition-all uppercase tracking-widest"
+          >
+            Registrar Usuario
+          </button>
         </div>
       </div>
 
-      {/* MODAL DE TÉRMINOS */}
+      {}
       {showTerms && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-6">
-          <div className="bg-white max-w-lg w-full rounded-[2rem] p-10 relative shadow-2xl">
-            <button onClick={() => setShowTerms(false)} className="absolute top-6 right-6 text-slate-400 hover:text-slate-800 font-bold">✕</button>
-            <h2 className="text-2xl font-black text-slate-800 mb-4">Términos del Servicio</h2>
-            <div className="text-slate-600 text-sm space-y-4 h-64 overflow-y-auto pr-4 custom-scrollbar">
-              <p>1. El uso de esta plataforma es exclusivo para la gestión de prácticas profesionales de la institución.</p>
-              <p>2. Los datos proporcionados deben ser reales y verificables por la coordinación.</p>
-              <p>3. El sistema registra las actividades y documentos subidos por el estudiante para su evaluación final.</p>
-              <p>4. La privacidad de sus datos está garantizada bajo las normativas institucionales vigentes.</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+          <div className="bg-white rounded-[2rem] shadow-2xl max-w-md w-full overflow-hidden animate-in fade-in zoom-in duration-300">
+            <div className="p-8 bg-[#003366] text-white text-center">
+              <h2 className="text-xl font-black uppercase tracking-wider">Aviso Legal</h2>
+              <p className="text-[#88aacc] text-xs mt-1">Términos y Condiciones de Uso</p>
             </div>
-            <button onClick={() => setShowTerms(false)} className="w-full mt-8 bg-slate-900 text-white py-4 rounded-2xl font-black">Entendido</button>
+            
+            <div className="p-8 max-h-[300px] overflow-y-auto text-sm text-slate-600 leading-relaxed">
+              <p className="mb-4 font-bold text-[#003366]">1. Uso de la Plataforma</p>
+              <p className="mb-4">Este sistema es para uso exclusivo de alumnos y coordinadores. Queda prohibida la reproducción total o parcial de la información aquí contenida.</p>
+              
+              <p className="mb-4 font-bold text-[#003366]">2. Protección de Datos</p>
+              <p className="mb-4">Tus datos están protegidos bajo la ley de privacidad vigente y solo se usarán para la gestión de tus prácticas.</p>
+              
+              <p className="font-bold text-[#003366]">3. Responsabilidad</p>
+              <p>El usuario se compromete a mantener la confidencialidad de sus credenciales de acceso.</p>
+            </div>
+
+            <div className="p-6 bg-slate-50 flex gap-3">
+              <button
+                onClick={() => { setAccepted(false); setShowTerms(false); }}
+                className="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 text-slate-500 font-black text-[10px] uppercase hover:bg-white transition-all"
+              >
+                Rechazar
+              </button>
+              <button
+                onClick={() => { setAccepted(true); setShowTerms(false); }}
+                className="flex-1 px-4 py-3 rounded-xl bg-[#003366] text-white font-black text-[10px] uppercase hover:bg-[#002244] shadow-lg shadow-[#003366]/30 transition-all"
+              >
+                Aceptar Términos
+              </button>
+            </div>
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-// Componente Interno para Inputs Lindos
-function Input({ label, type = "text", value, onChange, placeholder }) {
-  return (
-    <div className="space-y-2">
-      <label className="block text-[10px] font-black uppercase text-indigo-300/50 tracking-widest ml-1">
-        {label}
-      </label>
-      <input 
-        type={type} 
-        value={value} 
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        required
-        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:bg-white/10 transition-all placeholder:text-white/10"
-      />
     </div>
   );
 }
