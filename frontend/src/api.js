@@ -1,9 +1,8 @@
 const API_URL = "http://localhost:4000";
 
-/* =====================================================
-   HELPER CENTRAL
-===================================================== */
-
+/**
+ * Ayudante central para peticiones API
+ */
 async function request(path, options = {}) {
   const { headers, ...rest } = options;
 
@@ -24,12 +23,11 @@ async function request(path, options = {}) {
       msg = data.message || data.error || msg;
     } catch (e) {}
 
-    // 🔐 sesión expirada
+    // Manejo de sesión expirada
     if (res.status === 401) {
       try {
         localStorage.removeItem("token");
-        localStorage.removeItem("role");
-        localStorage.removeItem("name");
+        localStorage.removeItem("user"); // Cambiado a 'user' para coincidir con App.jsx
       } catch (e) {}
 
       if (!data?.message && !data?.error) {
@@ -51,7 +49,6 @@ async function request(path, options = {}) {
 /* =====================================================
    AUTH
 ===================================================== */
-
 export async function login(email, password) {
   return request("/api/auth/login", {
     method: "POST",
@@ -60,9 +57,8 @@ export async function login(email, password) {
 }
 
 /* =====================================================
-   STUDENT
+   ESTUDIANTE
 ===================================================== */
-
 export async function getOffers(token) {
   return request("/api/student/offers", {
     headers: { Authorization: `Bearer ${token}` },
@@ -91,9 +87,8 @@ export async function createApplication(token, offerId) {
 }
 
 /* =====================================================
-   COORDINACIÓN – SOLICITUDES EXTERNAS
+   COORDINACIÓN - SOLICITUDES Y OFERTAS
 ===================================================== */
-
 export async function getCoordinatorPracticeRequests(token) {
   return request("/api/coord/external-requests", {
     headers: { Authorization: `Bearer ${token}` },
@@ -114,17 +109,11 @@ export async function rejectPracticeRequest(token, id) {
   });
 }
 
-/* =====================================================
-   COORDINACIÓN – OFERTAS
-===================================================== */
-
+// CORREGIDO: Ahora usa la función 'request' centralizada
 export async function createOffer(token, payload) {
-  const res = await fetch("http://localhost:4000/api/coord/offers", {
+  return request("/api/coord/offers", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify({
       title: payload.title,
       company: payload.company,
@@ -133,16 +122,9 @@ export async function createOffer(token, payload) {
       modality: payload.modality,
       details: payload.details,
       deadline: payload.deadline || null,
-      startDate: payload.startDate || null, // 🔹 nueva
+      startDate: payload.startDate || null,
     }),
   });
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.message || "Error al crear oferta");
-  }
-
-  return res.json();
 }
 
 export async function getCoordOffers(token) {
@@ -159,9 +141,8 @@ export async function deactivateOffer(token, id) {
 }
 
 /* =====================================================
-   COORDINACIÓN – POSTULACIONES
+   COORDINACIÓN - POSTULACIONES
 ===================================================== */
-
 export async function getCoordinatorApplications(token) {
   return request("/api/coord/applications", {
     headers: { Authorization: `Bearer ${token}` },
@@ -183,36 +164,20 @@ export async function rejectApplication(token, id) {
 }
 
 /* =====================================================
-   COORDINACIÓN – ESTUDIANTES
+   COORDINACIÓN - GESTIÓN DE EVALUACIÓN Y CIERRE
 ===================================================== */
-
-export async function createStudent(token, payload) {
-  return request("/api/coord/students", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify(payload),
-  });
-}
-
-/* =====================================================
-   COORDINACIÓN – PRÁCTICAS Y EVALUADORES
-===================================================== */
-
-// 🔹 equivale a listEvaluators()
 export async function getEvaluators(token) {
   return request("/api/coord/evaluators", {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
 
-// 🔹 listar prácticas abiertas
 export async function getOpenPractices(token) {
   return request("/api/coord/practices/open", {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
 
-// 🔹 equivale a assignEvaluator(practiceId, evaluatorId)
 export async function assignEvaluatorToPractice(token, practiceId, evaluatorId) {
   return request(`/api/coord/practices/${practiceId}/assign`, {
     method: "POST",
@@ -221,7 +186,6 @@ export async function assignEvaluatorToPractice(token, practiceId, evaluatorId) 
   });
 }
 
-// 🔹 equivale a closePractice(practiceId)
 export async function finalizePractice(token, practiceId) {
   return request(`/api/coord/practices/${practiceId}/close`, {
     method: "POST",

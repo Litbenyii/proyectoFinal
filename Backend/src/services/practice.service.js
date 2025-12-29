@@ -133,7 +133,6 @@ async function listOpenPractices() {
    EVALUADORES
 ===================================================== */
 
-// 🔹 Equivale a listEvaluators()
 async function listEvaluatorDirectory() {
   return prisma.user.findMany({
     where: {
@@ -148,7 +147,6 @@ async function listEvaluatorDirectory() {
   });
 }
 
-// 🔹 Equivale a assignEvaluator()
 async function assignEvaluatorToPractice(practiceId, evaluatorId) {
   return prisma.practice.update({
     where: { id: practiceId },
@@ -212,6 +210,7 @@ async function closePracticeOfficial(practiceId) {
   const evalSup = practice.Evaluations.find(e => e.role === Role.SUPERVISOR);
   const evalEv = practice.Evaluations.find(e => e.role === Role.EVALUATOR);
 
+  // Cálculo automático de nota: 50% Supervisor, 50% Evaluador Académico
   const finalGrade = (evalSup.score * 0.5) + (evalEv.score * 0.5);
 
   return prisma.practice.update({
@@ -224,6 +223,9 @@ async function closePracticeOfficial(practiceId) {
   });
 }
 
+/* =====================================================
+   EXPORTACIONES
+===================================================== */
 
 module.exports = {
   createExternalPractice,
