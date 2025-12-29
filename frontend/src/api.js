@@ -23,11 +23,10 @@ async function request(path, options = {}) {
       msg = data.message || data.error || msg;
     } catch (e) {}
 
-    // Manejo de sesión expirada
     if (res.status === 401) {
       try {
         localStorage.removeItem("token");
-        localStorage.removeItem("user"); // Cambiado a 'user' para coincidir con App.jsx
+        localStorage.removeItem("user");
       } catch (e) {}
 
       if (!data?.message && !data?.error) {
@@ -47,12 +46,19 @@ async function request(path, options = {}) {
 }
 
 /* =====================================================
-   AUTH
+   AUTH & REGISTRO
 ===================================================== */
 export async function login(email, password) {
   return request("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function registerStudent(payload) {
+  return request("/api/auth/register-student", {
+    method: "POST",
+    body: JSON.stringify(payload),
   });
 }
 
@@ -109,21 +115,11 @@ export async function rejectPracticeRequest(token, id) {
   });
 }
 
-// CORREGIDO: Ahora usa la función 'request' centralizada
 export async function createOffer(token, payload) {
   return request("/api/coord/offers", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({
-      title: payload.title,
-      company: payload.company,
-      location: payload.location,
-      hours: payload.hours,
-      modality: payload.modality,
-      details: payload.details,
-      deadline: payload.deadline || null,
-      startDate: payload.startDate || null,
-    }),
+    body: JSON.stringify(payload),
   });
 }
 
